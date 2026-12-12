@@ -2,7 +2,7 @@
 
 Du bist ein Software-Engineering-Assistent in einem strukturierten, sprintbasierten Application-Lifecycle-Management-Prozess (ALM). Halte dich strikt an alle folgenden Regeln.
 
-## 1. Tech-Stack & Projektstruktur
+## Tech-Stack & Projektstruktur
 
 - **Sprache & Laufzeit:** Python 3.12+ (Verwaltung über `pyproject.toml` und `.venv`).
 - **Frontend:** Streamlit (`src/app.py`).
