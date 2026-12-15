@@ -2,64 +2,150 @@
 
 ## Repository & OpenCode-Setup
 
-1. **Verzeichnisstruktur im Repo anlegen:** Lege im offenen VS Code-Projekt eine klare Struktur an, damit der Agent weiß, wo Dokumentation und Code getrennt liegen:
+This repo follows a clear structure that is used to manage code and requirements, and manage the behaviour of coding agents.
 
 ```text
 ├── docs/
-│   ├── 01_requirements.md    # Fachliche Anforderungen & User Stories
-│   ├── 02_architecture.md    # Tech-Stack, Datenmodell, st.session_state-Schema
+│   ├── 01_requirements.md    # Product requirements and constraints
+│   ├── 02_architecture.md    # Tech-Stack and Data model
 │   └── sprints/
-│       ├── 01_sprint.md      # Sprint Backlog für Sprint 1
-│       └── 02_sprint.md      # Sprint Backlog für Sprint 2
+│       ├── 01_sprint.md      # Sprint Backlog for Sprint 1
+│       └── 02_sprint.md      # Sprint Backlog for Sprint 2
 ├── src/
-│   ├── app.py                # Ausschließlich Streamlit-UI und State-Anbindung
-│   └── logic.py              # Geschäftslogik, Datenverarbeitung & Validierung
-├── tests/                   # Unit-Tests für src/logic.py (Dateinamen: test_*.py)
-├── AGENTS.md                # Projektregeln & Leitplanken für OpenCode
-├── pyproject.toml           # Abhängigkeiten (streamlit, pytest, black, flake8, mypy)
-└── .venv/                   # Python-Umgebung (Python 3.12+)
+│   └── main.py               # Main python file with source code
+├── tests/                    # Unit-Tests für src/logic.py (Dateinamen: test_*.py)
+├── .gitignore                # COnfiguration for git synchronization
+├── AGENTS.md                 # Projektregeln & Leitplanken für OpenCode
+├── LICENSE                   # MIT License file
+├── Makefile                  # Cofiguration file for quick terminal commands
+├── opencode.json             # Manifest file that guides model use
+├── pyproject.toml            # Abhängigkeiten (streamlit, pytest, black, flake8, mypy)
+├── pytest.ini
+└── .venv/                    # Python-Umgebung (Python 3.12+)
 ```
 
-2. **`AGENTS.md` (Projekt-Leitplanken) erstellen:** OpenCode liest automatisch eine `AGENTS.md` im Root-Verzeichnis ein. Definiere dort kurze, verbindliche Regeln.
+## Prepare Models
 
-3. **Modelle vorbereiten:** führe `ollama create devstral-opencode -f models/Modelfile_devstral` bzw. `ollama create qwen-opencode -f models/Modelfile_qwen` im Terminal aus, um ein Modell-Manifest mit erweitertem Kontext-Fenster und passender Temperatur zu erzeugen. Dieser Schritt ist optional, falls diese beiden Manifests `devstral-opencode` und `qwen-opencode` bereits von `ollama list` gelistet werden bzw. falls ein anderes Modell verwendet wird.
+This project uses two models. To ensure good model performance, I increase the models' context size and temperature individually. If possible (RAM capacity) a value of 32 x 1024 Tokens would be optimal. After experimenting on an Apple Silicone M4-Pro, the Size for Devstral was reduced to 25 x 1024 and that of Qwen to 15 x 1024 Tokens.
 
-4. **`opencode.json` anpassen:** Falls ein anderes Modell verwendet werden soll, muss die Referenz im opencode Manifest verändert werden.
+Use this to write the model manifests that are used by `/opencode.json`:
 
-5. **Umgebung & Tools aktivieren:** Lege `.venv/` an und aktiviere `pre-commit` (installiert pytest, black, flake8, mypy).
+```shell
+ollama create devstral-opencode -f models/Modelfile_devstral
+ollama create qwen-opencode -f models/Modelfile_qwen
+```
 
-6. **OpenCode im VS Code-Terminal starten:** Öffne das integrierte Terminal in VS Code und starte `opencode`. Prüfe ob die richtigen Modelle aktiv sind.
+If you run `ollama list`, you should see `devstral-opencode` and `qwen-opencode` in the output list.
 
-## Phase 2: Planung & Spezifikation (Plan Mode)
+## Setup Environment
 
-Wechsle in OpenCode mit **`Shift` + `Tab`-Taste** in den **Plan Mode** (schreibgeschützter Analyse- und Planungsmodus).
+Execute this code on a new terminal to setup `.venv` installing the requirements, that are needed for this project.
 
-1. **Anforderungen erarbeiten (`docs/01_requirements.md`):** Gib OpenCode die Projektidee vor und lasse zunächst nur die Anforderungen formulieren. Wechsle nach Klärung der Fragen kurz in den **Build Mode** (`Shift`+`Tab`), lasse `docs/01_requirements.md` schreiben, prüfe die Datei im Editor und committe sie (`git commit -m "docs: add requirements"`). Hier noch ein Prompt-Beispiel:
+**MacOS**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -e .
+pip install -e ".[dev]"
+```
 
-> "Wir entwickeln eine Streamlit-App für [zur Verwaltung von Aufgaben durch Studierende]. Analysiere die Idee, stelle mir 3–5 gezielte Rückfragen zu unklaren Randbedingungen und erstelle danach einen Entwurf für `docs/01_requirements.md` mit funktionalen Anforderungen, Nicht-Zielen und Akzeptanzkriterien."
+**Windows**
+```bash
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -e .
+pip install -e ".[dev]"
+```
 
-1. **App-Spezifikation & Architektur festlegen (`docs/02_architecture.md`):** Wechsle zurück in den **Plan Mode** (`Shift`+`Tab`) und leite aus den Anforderungen die technische Spezifikation ab:
+## Use Agent
 
-> "Lies `@docs/01_requirements.md` und `@AGENTS.md`. Entwirf die technische Spezifikation für `docs/02_architecture.md`: Komponentenstruktur, `st.session_state`-Schema, Datenfluss und konkrete Arbeitspakete (Issues/Tasks) in sinnvoller Umsetzungsreihenfolge."
+Here is a schematic guide on how to manage your GitHub repository in VS Code using **OpenCode**, starting directly in **Plan Mode** to develop your initial requirements.
 
-### Phase 3: Umsetzung (Build Mode)
+### Environment & Git Baseline
 
-Arbeite mit den Studierenden bewusst **inkrementell** (ein Arbeitspaket pro Prompt), anstatt die gesamte App auf einmal generieren zu lassen.
+Before launching OpenCode, ensure your VS Code workspace is cleanly synced and your Python environment is active.
 
-1. **Grundgerüst & Umgebung aufsetzen:** Im **Build Mode** (`Tab`):
+1. **Open the Project:** Open the repository folder in VS Code.
+2. **Activate Virtual Environment:** Open the integrated terminal (`Ctrl + ~` or `Cmd + J`) and activate `.venv`:
+   * **macOS/Linux:** `source .venv/bin/activate`
+   * **Windows:** `.venv\Scripts\activate`
+3. **Sync with GitHub:** Ensure you are starting from a clean working tree on the latest commit:
 
-> "Setze Arbeitspaket 1 aus `@docs/02_architecture.md` um: Erstelle die virtuelle Umgebung `.venv/`, aktiviere `pre-commit` (pytest, black, flake8, mypy), installiere `streamlit`, und baue ein lauffähiges Minimal-Skelett in `src/app.py`."
+```bash
+git status
+git pull origin main
+```
 
-2. **Kernlogik & Tests vor UI-Feinschliff:** Lasse zuerst die Python-Logik inklusive Tests bauen, bevor Streamlit-Widgets hinzugefügt werden. OpenCode kann über sein Bash-Tool `pytest` selbstständig ausführen und Fehler iterativ beheben:
+### Launching OpenCode & Entering Plan Mode
 
-> "Implementiere die Kernlogik aus `@docs/02_architecture.md` in `src/logic.py` sowie passende Unit-Tests in `tests/test_logic.py`. Führe `pytest` aus, behebe Typfehler (`mypy`) und Linting-Fehler (`flake8`, `black`), bis alle Tests grün sind."
+OpenCode automatically reads `opencode.json` (model configuration) and `AGENTS.md` (project guardrails) upon startup.
 
-3. **Streamlit-UI anbinden & verifizieren:** Binde die getestete Logik an die Oberfläche an:
+1. **Start OpenCode:** Run the CLI inside your VS Code terminal:
 
-> "Verbinde `src/logic.py` mit der Oberfläche in `src/app.py` gemäß dem Session-State-Schema in `@docs/02_architecture.md`. Starte die App testweise im Headless-Modus oder prüfe auf Import-/Syntaxfehler. Führe `pytest`, `mypy` und `flake8` durch."
+```bash
+opencode
+```
 
-4. **Saubere ALM-Schleife pro Feature:** Für jedes weitere Feature gilt derselbe Takt:
+2. **Switch to Plan Mode:** Press **`Tab`** to cycle modes until the prompt indicator shows **`Plan`** (read-only analysis and architectural planning—no files will be modified yet).
 
-* **Spezifikation anpassen** (falls sich Anforderungen ändern)
-* **Implementieren & Testen** (OpenCode + `pytest` + manueller Check im Browser via `streamlit run src/app.py`)
-* **Git-Commit** (kleine, nachvollziehbare Commits nach jedem grünen Inkrement, damit der Stand bei Halluzinationen des Modells jederzeit mit `git checkout` zurückgesetzt werden kann)
+> *Note:* Keep **`Build`** mode (`Tab` again) reserved for when you are ready to write code or edit Markdown files.
+
+### Phase 1: Developing Initial Requirements (`Plan Mode`)
+
+Use Plan Mode to brainstorm, structure, and validate the contents of `docs/01_requirements.md` against your project rules in `AGENTS.md`.
+
+1. **Reference Context Explicitly:** Use `@` to inject specific files into the prompt context so OpenCode respects your setup:
+
+> `@AGENTS.md @docs/01_requirements.md @pyproject.toml Let's define the initial product requirements and constraints for this Streamlit application. Ask me clarifying questions about the core domain, user roles, and functional scope before drafting the specification.`
+
+2. **Iterate on the Specification:** Answer OpenCode's questions to refine:
+   * Functional Requirements (User Stories / Core Features)
+   * Non-Functional Requirements (Performance, UI constraints)
+   * Out-of-Scope items
+
+
+3. **Transition to `Build` Mode to Write:**
+   * Once the plan is solid, press **`Tab`** to switch to **`Build`** mode.
+   * Prompt OpenCode to persist the agreed requirements:
+
+> `Write the finalized requirements structure into @docs/01_requirements.md following the formatting rules in @AGENTS.md.`
+
+### Phase 2: Architecture & Sprint Planning Loop
+
+Follow the same **Plan $\rightarrow$ Build** cycle across your `docs/` hierarchy before touching `src/`:
+
+| Step | Mode | Target File | Action / Prompt Focus |
+| --- | --- | --- | --- |
+| **1. Architecture** | `Plan` $\rightarrow$ `Build` | `@docs/02_architecture.md` | Derive data models, state management, and separation between UI (`src/main.py`) and business logic (`src/logic.py`). |
+| **2. Sprint 1** | `Plan` $\rightarrow$ `Build` | `@docs/sprints/01_sprint.md` | Break down the MVP into testable tasks with clear acceptance criteria. |
+| **3. Implementation** | `Build` | `@src/` & `@tests/` | Implement Sprint 1 tasks alongside `pytest` unit tests. |
+
+### Verification & GitHub Synchronization Workflow
+
+Before committing any OpenCode-generated changes to GitHub, run your local quality gates defined in `Makefile` and `pyproject.toml`.
+
+1. **Run Quality Checks (in a second terminal tab or after exiting OpenCode):**
+
+```bash
+make check   # Or run black, flake8, mypy, and pytest directly
+```
+
+2. **Review Diffs in VS Code:** Open the **Source Control** panel (`Ctrl+Shift+G` / `Cmd+Shift+G`) to inspect every change made by OpenCode.
+3. **Commit & Push to GitHub:**
+
+```bash
+git add docs/01_requirements.md
+git commit -m "docs: define initial product requirements"
+git push origin main
+```
+
+> (Tip: For feature implementation in later sprints, create a feature branch via `git checkout -b feat/sprint-1` before switching OpenCode to `Build` mode.)
+
+### Quick Cheat Sheet: OpenCode Keybindings in VS Code
+
+* **`Tab`**: Toggle between **Plan** (safe read/analyze) and **Build** (edit/execute) modes.
+* **`@filename`**: Attach specific files (`@AGENTS.md`, `@Makefile`) to the prompt context.
+* **`/init` or `/undo**`: Revert the last file modification made by OpenCode if an edit goes off track.
+* **`Ctrl + C` (twice)**: Exit OpenCode back to the standard shell.

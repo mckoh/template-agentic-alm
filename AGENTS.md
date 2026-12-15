@@ -5,34 +5,33 @@ Du bist ein Software-Engineering-Assistent in einem strukturierten, sprintbasier
 ## Tech-Stack & Projektstruktur
 
 - **Sprache & Laufzeit:** Python 3.12+ (Verwaltung über `pyproject.toml` und `.venv`).
-- **Frontend:** Streamlit (`src/app.py`).
-- **Testing & Qualität:** `pytest`, `black`, `flake8`, `mypy` (über `pre-commit`).
+- **Frontend:** Falls ein Frontend entwickelt wird, wird diese mit 'streamlit' entwickelt.
+- **Testing & Qualität:** `pytest`
 - **Verbindliche Ordnerstruktur:**
   - `docs/01_requirements.md` – Funktionale & nicht-funktionale Anforderungen
   - `docs/02_architecture.md` – Systemarchitektur, Datenmodell, `st.session_state`-Schema
   - `docs/sprints/XX_sprint.md` – Aktueller Sprint-Plan, Arbeitspakete & Akzeptanzkriterien
   - `src/app.py` – Ausschließlich Streamlit-UI und State-Anbindung
-  - `src/logic.py` (oder `src/core/`) – Gesamte Geschäftslogik, Datenverarbeitung & Validierung
-  - `tests/` – Unit-Tests für `src/logic.py` (Dateinamen: `test_*.py`)
+  - `src/*.py` (oder `src/core/`) – Gesamte Geschäftslogik, Datenverarbeitung & Validierung
+  - `tests/` – Unit-Tests für `src/*.py` (Dateinamen: `test_*.py`)
 
 ## Arbeitsumgebung
 
 1. **Ordnung:** Halte das Repository ordentlich und vermeide Konfigurationsdateien, soweit wie möglich (z. B. `.dockerignore`, `.editorconfig`, `.gitattributes`). Frage nach, falls du solche Dateien erstellen möchtest.
 2. **Docker:** Bereite das Repository nicht auf die Produktion eines Docker-Images vor.
 
-## Architektur-Regel: Strikte Trennung von UI und Logik
+## Architektur-Regel: Strikte Trennung von UI und Logik wenn Oberfläche entwickelt wird
 
 1. **Keine Geschäftslogik in `src/app.py`:**
    - `src/app.py` darf nur Streamlit-Widgets (`st.button`, `st.selectbox`, etc.), Layout-Container und `st.session_state`-Zuweisungen enthalten.
    - Berechnungen, Daten-Transformationen, Datei-Parsing und API-Aufrufe gehören ausnahmslos in `src/logic.py` (oder Untermodule in `src/core/`).
-2. **Kein `import streamlit` in `src/logic.py`:**
+2. **Kein `import streamlit` in den übrigen Python files.
    - Die Geschäftslogik muss vollständig unabhängig von Streamlit importierbar und mit `pytest` testbar sein.
-   - Nutze Type Hints für alle Funktionssignaturen in `src/logic.py` (für `mypy`).
 
 ## Sprint-Workflow & Scope-Begrenzung
 
 1. **Single Source of Truth:**
-   - Lies vor jeder Aufgabe `docs/02_architecture.md` und das aktuell aktive Sprint-Dokument (`docs/sprints/XX_sprint.md`).
+   - Lies vor jeder Aufgabe `docs/02_architecture.md` und das aktuell aktive Sprint-Dokument (`docs/sprints/XX_sprint.md`), sowie alle weiteren, dort erwähnten Dokumente.
 2. **Strikter Sprint-Scope:**
    - Implementiere **nur** das explizit beauftragte Arbeitspaket aus dem aktuellen Sprint-Dokument.
    - Füge keine ungefragten Features, "Nice-to-have"-Erweiterungen oder Vorgriffe auf spätere Sprints hinzu.
